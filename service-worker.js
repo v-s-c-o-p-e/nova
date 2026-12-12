@@ -1,11 +1,11 @@
-// Nova Drill Control - service worker.
+// Omni S Pro Drill Control - service worker.
 // Strategy: network first (users always get the newest files when online),
 // cached copy only when the network is unavailable.
 //
 // Release routine: bump APP_VERSION (use the same number as the footer in index.html)
 // and add any NEW files to APP_SHELL. Editing existing files needs nothing else.
 const APP_VERSION = '3.0.0';
-const CACHE_NAME = 'nova-app-' + APP_VERSION;
+const CACHE_NAME = 'omni-app-' + APP_VERSION;
 
 const APP_SHELL = [
     './',
@@ -51,7 +51,7 @@ self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys()
             .then(keys => Promise.all(
-                keys.filter(k => k.startsWith('nova-app-') && k !== CACHE_NAME)
+                keys.filter(k => k.startsWith('omni-app-') && k !== CACHE_NAME)
                     .map(k => caches.delete(k))
             ))
             .then(() => self.clients.claim())

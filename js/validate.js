@@ -1,7 +1,7 @@
 // Checks and repairs drill data that comes from outside (share codes, CSV files).
-// Old app versions and other clients produced several ball formats; everything is brought
-// into the current 11-value ball: [top, bottom, height, drop, freq, reps, active, speed, spin, type, scatter]
-import { SPIN_LIMITS, RPM_MIN, RPM_MAX } from './constants.js';
+// Brings any legacy 11-value Nova, 12-value Omni, or 13-value Halo ball into the unified 13-value format:
+// [top, bottom, height, drop, freq, reps, active, speed, spin, type, scatter, roll, rail]
+import { SPIN_LIMITS, RPM_MIN, RPM_MAX, ROLL_MIN, ROLL_MAX, RAIL_MIN, RAIL_MAX } from './constants.js';
 import { calculateRPMs, reverseCalculate } from './state.js';
 import { clamp } from './utils.js';
 
@@ -14,10 +14,11 @@ export function sanitizeBall(raw) {
     let o;
     if (Array.isArray(raw)) {
         o = { top: raw[0], bot: raw[1], height: raw[2], drop: raw[3], freq: raw[4], reps: raw[5],
-              active: raw[6], speed: raw[7], spin: raw[8], type: raw[9], scatter: raw[10] };
+              active: raw[6], speed: raw[7], spin: raw[8], type: raw[9], scatter: raw[10], roll: raw[11], rail: raw[12] };
     } else if (raw && typeof raw === 'object') {
-        o = { top: raw.top ?? raw.us, bot: raw.bot ?? raw.ls, height: raw.height, drop: raw.drop, freq: raw.freq,
-              reps: raw.reps, active: raw.active, speed: raw.speed, spin: raw.spin, type: raw.type, scatter: raw.scatter };
+        o = { top: raw.top ?? raw.us, bot: raw.bot ?? raw.ls ?? raw.ds, height: raw.height, drop: raw.drop, freq: raw.freq,
+              reps: raw.reps, active: raw.active, speed: raw.speed, spin: raw.spin, type: raw.type, scatter: raw.scatter,
+              roll: raw.roll ?? raw.ra, rail: raw.rail ?? raw.sp };
     } else return null;
 
     let height = num(o.height), drop = num(o.drop), freq = num(o.freq);
@@ -49,8 +50,10 @@ export function sanitizeBall(raw) {
     drop = clamp(drop, -10, 10);
     freq = clamp(freq, 0, 100);
     const scatter = clamp(num(o.scatter, 0) || 0, 0, Math.max(0, 10 - Math.abs(drop)));
+    const roll = clamp(Math.round(num(o.roll, 0) || 0), ROLL_MIN, ROLL_MAX);
+    const rail = clamp(Math.round((num(o.rail, 0) || 0) * 2) / 2, RAIL_MIN, RAIL_MAX);
 
-    return [top, bot, height, drop, freq, reps, active, speed, spin, type, scatter];
+    return [top, bot, height, drop, freq, reps, active, speed, spin, type, scatter, roll, rail];
 }
 
 // params: [[ball, ball...], ...] (a step = alternatives for random mode). Returns clean steps or null if nothing usable.

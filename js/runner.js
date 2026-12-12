@@ -1,7 +1,7 @@
 import { KEYS } from './constants.js';
 import { currentDrills, selectedLevel, levelFor, runMode, appStats, setLastPlayed, countdownSeconds,
          currentCollectionId, getCollectionSettings } from './state.js';
-import { sendPacket, packBall, bleState } from './bluetooth.js';
+import { sendPacket, packBall, buildStartServePacket, bleState } from './bluetooth.js';
 import { log, showToast, clamp, toggleBodyScroll } from './utils.js';
 import { updateStatsUI, updateLastPlayedHighlight } from './ui.js';
 import { addTrainingSeconds } from './stats.js';
@@ -307,7 +307,7 @@ async function runIteration() {
     }
     // --------------------------------------
 
-    const packet = buildPacket(balls);
+    const packet = buildStartServePacket(balls);
     awaitingDone = true;
     await sendPacket(packet);
 }
@@ -433,15 +433,4 @@ export function skipCountdown() {
 
 function formatTime(s) {
     return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
-}
-
-function buildPacket(balls) {
-    const b = new ArrayBuffer(7 + balls.length*24);
-    const v = new DataView(b);
-    v.setUint8(0, 0x81); v.setUint16(1, 4+balls.length*24, true);
-    v.setUint8(3, 1); v.setUint16(4, 1, true); v.setUint8(6, 0);
-    const u = new Uint8Array(b);
-    let off = 7;
-    balls.forEach(ba => { u.set(ba, off); off+=24; });
-    return u;
 }

@@ -1,6 +1,6 @@
 import { currentDrills, userCustomDrills, levelFor, saveDrillsToStorage, saveCollections, collections, currentCollectionId, getCollection, findUserDrill, makeDrillKey, createCollection, validateCollectionName, COLLECTION_NAME_MAX, calculateRPMs, reverseCalculate } from './state.js';
-import { SPIN_LIMITS, MAX_COLLECTIONS, MAX_DRILLS_PER_COLLECTION } from './constants.js';
-import { sendPacket, packBall, bleState } from './bluetooth.js';
+import { SPIN_LIMITS, MAX_COLLECTIONS, MAX_DRILLS_PER_COLLECTION, ROLL_MIN, ROLL_MAX, RAIL_MIN, RAIL_MAX } from './constants.js';
+import { sendPacket, packBall, buildStartServePacket, bleState, getDeviceProfile } from './bluetooth.js';
 import { showToast, clamp, toggleBodyScroll, askText } from './utils.js';
 import { uploadDrill, SHARE_SERVER_HOST } from './cloud.js';
 import { startTestRun } from './runner.js';
@@ -24,7 +24,7 @@ export function openEditor(key) {
         tempDrillData = JSON.parse(JSON.stringify(currentDrills[key][levelFor(key)]));
     } else {
         const def = calculateRPMs(5, 2, 'top');
-        tempDrillData = [[[def.top, def.bot, 50, 0, 50, 1, 1, 5, 2, 'top']]];
+        tempDrillData = [[[def.top, def.bot, 50, 0, 50, 1, 1, 5, 2, 'top', 0, 0, 0]]];
     }
 
     renderEditor();
@@ -101,6 +101,10 @@ export function saveDrillChanges() {
             if (currentDrop + scatter > 10) {
                 ball[10] = clamp(10 - currentDrop, 0, 10);
             }
+
+            // Validate Omni/Halo 360° Head Roll / Sidespin (Index 11) and Halo Rail (Index 12)
+            ball[11] = clamp(Math.round(Number(ball[11]) || 0), ROLL_MIN, ROLL_MAX);
+            ball[12] = clamp(Math.round((Number(ball[12]) || 0) * 2) / 2, RAIL_MIN, RAIL_MAX);
         });
     });
 
@@ -270,8 +274,76 @@ function renderEditor() {
                 </div>
             `;
             
+            const profile = getDeviceProfile();
+            const roll = clamp(Math.round(Number(ballParams[11]) || 0), ROLL_MIN, ROLL_MAX);
+            ballParams[11] = roll;
+            const rail = clamp(Math.round((Number(ballParams[12]) || 0) * 2) / 2, RAIL_MIN, RAIL_MAX);
+            ballParams[12] = rail;
+
+            // Omni & Halo 360° Sidespin / Head Roll Control (hidden on Nova S Pro)
+            let rollHtml = '';
+            if (profile.hasRoll) {
+                const rollPresets = [
+                    { v: -90, lbl: '-90° L' },
+                    { v: -45, lbl: '-45°' },
+                    { v: 0,   lbl: '0°' },
+                    { v: 45,  lbl: '+45°' },
+                    { v: 90,  lbl: '+90° R' }
+                ];
+                const rollPresetBtns = rollPresets.map(p => `
+                    <button type="button" class="roll-btn ${roll === p.v ? 'active' : ''}"
+                            onclick="window.handleRollChange(${stepIndex}, ${optIndex}, ${p.v}, true)">${p.lbl}</button>
+                `).join('');
+
+                rollHtml = `
+                    <div class="roll-row">
+                        <div class="roll-header">
+                            <div class="roll-title-wrap">
+                                <svg class="roll-dial" id="dial-roll-${stepIndex}-${optIndex}" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+                                    <circle cx="14" cy="14" r="11" fill="none" stroke="var(--border)" stroke-width="2"/>
+                                    <g transform="rotate(${roll} 14 14)">
+                                        <line x1="14" y1="4" x2="14" y2="24" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/>
+                                        <circle cx="14" cy="6" r="2.2" fill="var(--primary)"/>
+                                    </g>
+                                </svg>
+                                <span class="spin-label">360° Sidespin (Roll):</span>
+                            </div>
+                            <div class="roll-num-wrap">
+                                <input type="number" inputmode="decimal" id="inp-roll-${stepIndex}-${optIndex}"
+                                       value="${roll}" step="5" min="-180" max="180" class="roll-num-input"
+                                       onchange="window.handleRollChange(${stepIndex}, ${optIndex}, this.value, true)">
+                                <span class="range-hint">°</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng-roll-${stepIndex}-${optIndex}" class="roll-slider"
+                               min="-180" max="180" step="5" value="${roll}"
+                               oninput="window.handleRollChange(${stepIndex}, ${optIndex}, this.value, false)">
+                        <div class="roll-presets">${rollPresetBtns}</div>
+                    </div>`;
+            }
+
+            // Halo S Pro Rail Position Control (hidden on Nova & Omni)
+            let railHtml = '';
+            if (profile.hasRail) {
+                railHtml = `
+                    <div class="roll-row">
+                        <div class="roll-header">
+                            <span class="spin-label">Halo Rail Position:</span>
+                            <div class="roll-num-wrap">
+                                <input type="number" inputmode="decimal" id="inp-rail-${stepIndex}-${optIndex}"
+                                       value="${rail}" step="0.5" min="-10" max="10" class="roll-num-input"
+                                       onchange="window.handleRailChange(${stepIndex}, ${optIndex}, this.value, true)">
+                                <span class="range-hint">&minus;L/+R</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng-rail-${stepIndex}-${optIndex}" class="roll-slider"
+                               min="-10" max="10" step="0.5" value="${rail}"
+                               oninput="window.handleRailChange(${stepIndex}, ${optIndex}, this.value, false)">
+                    </div>`;
+            }
+
             const label = stepOptions.length > 1 ? `<span class="option-label">Variant ${optIndex + 1}</span>` : '';
-            optDiv.innerHTML = label + toggleHtml + inputsHtml + actionsHtml;
+            optDiv.innerHTML = label + toggleHtml + inputsHtml + rollHtml + railHtml + actionsHtml;
             groupDiv.appendChild(optDiv);
         });
         modalBody.appendChild(groupDiv);
@@ -588,18 +660,49 @@ function updateTitleDisplay(key) {
     }
 }
 
+window.handleRollChange = (stepIdx, optIdx, value, rerender = false) => {
+    if (!tempDrillData) return;
+    let val = parseFloat(value);
+    if (isNaN(val)) val = 0;
+    val = clamp(Math.round(val), ROLL_MIN, ROLL_MAX);
+    tempDrillData[stepIdx][optIdx][11] = val;
+
+    const numEl = document.getElementById(`inp-roll-${stepIdx}-${optIdx}`);
+    const rngEl = document.getElementById(`rng-roll-${stepIdx}-${optIdx}`);
+    const dialEl = document.getElementById(`dial-roll-${stepIdx}-${optIdx}`);
+    if (numEl && document.activeElement !== numEl) numEl.value = val;
+    if (rngEl && document.activeElement !== rngEl) rngEl.value = val;
+    if (dialEl) {
+        const g = dialEl.querySelector('g');
+        if (g) g.setAttribute('transform', `rotate(${val} 14 14)`);
+    }
+    if (rerender) renderEditor();
+};
+
+window.handleRailChange = (stepIdx, optIdx, value, rerender = false) => {
+    if (!tempDrillData) return;
+    let val = parseFloat(value);
+    if (isNaN(val)) val = 0;
+    val = clamp(Math.round(val * 2) / 2, RAIL_MIN, RAIL_MAX);
+    tempDrillData[stepIdx][optIdx][12] = val;
+
+    const numEl = document.getElementById(`inp-rail-${stepIdx}-${optIdx}`);
+    const rngEl = document.getElementById(`rng-rail-${stepIdx}-${optIdx}`);
+    if (numEl && document.activeElement !== numEl) numEl.value = val;
+    if (rngEl && document.activeElement !== rngEl) rngEl.value = val;
+    if (rerender) renderEditor();
+};
+
+document.addEventListener('device-model-changed', () => {
+    if (editingDrillKey && tempDrillData) renderEditor();
+});
+
 window.handleTestBall = async (stepIdx, optIdx) => {
     if (!bleState.isConnected) { showToast("Device not connected"); return; }
     const d = tempDrillData[stepIdx][optIdx];
-    const ballData = packBall(d[0], d[1], d[2], d[3], d[4], 1); 
-    const buffer = new ArrayBuffer(31); 
-    const view = new DataView(buffer);
-    view.setUint8(0, 0x81); view.setUint16(1, 28, true); 
-    view.setUint8(3, 1);
-    view.setUint16(4, 1, true); 
-    view.setUint8(6, 0);
-    new Uint8Array(buffer).set(ballData, 7);
-    try { await sendPacket(new Uint8Array(buffer)); showToast("Test Ball Fired"); } 
+    const ballData = packBall(d[0], d[1], d[2], d[3], d[4], 1, 1, d[7], d[8], d[9], 0, d[11] || 0, d[12] || 0);
+    const packet = buildStartServePacket([ballData]);
+    try { await sendPacket(packet); showToast("Test Ball Fired"); }
     catch (e) { console.error(e); showToast("Test Failed"); }
 };
 

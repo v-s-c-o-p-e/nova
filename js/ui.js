@@ -20,7 +20,7 @@ import {
 import { currentActiveSeconds } from './runner.js';
 import { startDrag, endDrag, dragOverItem } from './reorder.js';
 import { KEYS } from './constants.js';
-import { bleState } from './bluetooth.js';
+import { bleState, getDeviceModel, getDeviceProfile, setDeviceModel } from './bluetooth.js';
 import { showToast, formatDuration, askText, playGoalChime } from './utils.js'; 
 import { openEditor } from './editor.js';
 import { makeSwipeable } from './swipe.js';
@@ -282,11 +282,40 @@ function handleReorder(container, collectionId) {
     }
 }
 
+window.handleSelectDeviceModel = (modelId) => {
+    if (bleState.isConnected) {
+        showToast("Disconnect first to switch robot model");
+        return;
+    }
+    setDeviceModel(modelId);
+};
+
+document.addEventListener('device-model-changed', () => {
+    updateDrillButtonStates();
+});
+
 export function updateDrillButtonStates() {
     const btns = document.querySelectorAll('.btn-drill');
     btns.forEach(b => {
          b.style.opacity = bleState.isConnected ? "1" : "0.6"; 
     });
+
+    const profile = getDeviceProfile();
+    const activeModel = getDeviceModel();
+
+    // Update Nova / Omni / Halo switcher pills
+    document.querySelectorAll('#device-switcher .device-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.model === activeModel);
+        pill.disabled = !!bleState.isConnected || !!bleState.connecting;
+    });
+    const hint = document.getElementById('device-hint');
+    if (hint) {
+        hint.textContent = bleState.isConnected
+            ? `Connected: ${profile.label}`
+            : 'Auto-detects model on Bluetooth connect';
+    }
+    const colTag = document.getElementById('collection-tag');
+    if (colTag) colTag.textContent = profile.shortLabel;
     
     const btnConnect = document.getElementById('btn-connect');
     
@@ -294,13 +323,13 @@ export function updateDrillButtonStates() {
     if (btnConnect) {
         btnConnect.classList.toggle('connecting', !!bleState.connecting && !bleState.isConnected);
         if (bleState.isConnected) {
-            btnConnect.textContent = "Disconnect Nova S Pro";
+            btnConnect.textContent = `Disconnect ${profile.label}`;
             btnConnect.classList.add('connected');
         } else if (bleState.connecting) {
             btnConnect.textContent = "Connecting…";
             btnConnect.classList.remove('connected');
         } else {
-            btnConnect.textContent = "Connect to Nova S Pro";
+            btnConnect.textContent = `Connect to ${profile.label}`;
             btnConnect.classList.remove('connected');
         }
     }

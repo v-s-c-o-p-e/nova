@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // The signal tone needs one tap on the page before the browser allows sound
     ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
-    console.log("Nova Drill Control: Modules Loaded");
+    console.log("Omni S Pro Drill Control: Modules Loaded");
 });
 
 // --- Event Listeners Setup ---

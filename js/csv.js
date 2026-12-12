@@ -16,15 +16,15 @@ import {
 import { sanitizeBall, sanitizeSteps, cleanName } from './validate.js';
 import { showToast } from './utils.js';
 
-const HEADER = "Collection;Ball;Name;Speed;Spin;Type;Height;Drop;BPM;Reps;Active;Scatter;Random";
+const HEADER = "Collection;Ball;Name;Speed;Spin;Type;Height;Drop;BPM;Reps;Active;Scatter;Random;Roll;Rail";
 const NOVA_IDS = ['basic', 'combined', 'complex'];
 
-// What a CSV file can express about a drill (speed, spin, type, height, drop, BPM, reps, active, scatter).
+// What a CSV file can express about a drill (speed, spin, type, height, drop, BPM, reps, active, scatter, roll, rail).
 // Two drills with the same signature are the same drill, even if the motor speeds differ by rounding.
 function signature(steps) {
     return JSON.stringify((steps || []).map(step => step.map(raw => {
         const b = sanitizeBall(raw);
-        return b ? [b[7], b[8], b[9], b[2], b[3], Math.round(30 + b[4] * 0.6), b[5], b[6], b[10]] : null;
+        return b ? [b[7], b[8], b[9], b[2], b[3], Math.round(30 + b[4] * 0.6), b[5], b[6], b[10], b[11] || 0, b[12] || 0] : null;
     })));
 }
 
@@ -62,7 +62,9 @@ export function importCollectionsCsv(csvText) {
                 motors.top, motors.bot, parseInt(p[6]), parseFloat(p[7]), (bpm - 30) / 0.6, parseInt(p[9]),
                 p.length > 10 && p[10] !== '' ? parseInt(p[10]) : 1,
                 speed, spin, type,
-                p.length > 11 && p[11] !== '' ? parseFloat(p[11]) : 0
+                p.length > 11 && p[11] !== '' ? parseFloat(p[11]) : 0,
+                p.length > 13 && p[13] !== '' ? parseFloat(p[13]) : 0,
+                p.length > 14 && p[14] !== '' ? parseFloat(p[14]) : 0
             ]);
             if (!ball) { badRows++; return; }
 
@@ -181,7 +183,7 @@ export function exportCollectionsCsv(onlyId = null) {
                 if (!ball) return;
                 const bpm = Math.round(30 + ball[4] * 0.6);
                 csv += [setLabel, stepIndex + 1, name, ball[7], ball[8], ball[9], ball[2], ball[3], bpm, ball[5],
-                        ball[6], ball[10], random ? 1 : 0].join(";") + "\n";
+                        ball[6], ball[10], random ? 1 : 0, ball[11] || 0, ball[12] || 0].join(";") + "\n";
             });
         });
     };
