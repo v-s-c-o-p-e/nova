@@ -32,6 +32,37 @@ The app supports all three Pongbot models and adapts both the **BLE wire protoco
 
 ---
 
+## Voice Control & Audio Feedback (English)
+
+Hands-free control using the browser's built-in **Web Speech API** (Chrome & Edge on Android, Windows, macOS — no server or API key required). Tap the **microphone icon** in the top header or enable **Voice control (English)** in Settings (`⚙`):
+
+| Voice Command | Action | Spoken Feedback |
+| :--- | :--- | :--- |
+| **"Start basic"** / **"Start combined"** / **"Start complex"** | Opens the collection & starts its first drill | *"OK, starting drill Basic, Push Backhand"* |
+| **"Start push forehand"** / **"Start drive"** / **"Start sidespin mix"** | Fuzzy-matches & starts the drill | *"OK, starting drill Push Forehand"* |
+| **"Pause"** | Pauses the active drill | *"Paused"* |
+| **"Resume"** / **"Continue"** / **"Go"** | Resumes a paused drill or skips the countdown | *"Resuming"* / *"Go"* |
+| **"Stop"** | Stops the robot immediately | *"Drill stopped"* |
+| **"Next"** | Starts the next drill in the active collection | *"OK, starting …"* |
+| **"Level 1"** / **"Level 2"** / **"Level 3"** | Switches difficulty level | *"Level 2"* |
+
+### Voice Mode: Device Support, Limitations & Tips
+
+- **Where it works best:** **Windows / macOS (Chrome or Edge)** and **Android tablets/phones (Chrome or Edge)**. For the best experience at the table, wear a **single Bluetooth earbud / headset** — it picks up commands cleanly over robot motor and ball noise and plays spoken confirmations right in your ear.
+- **Browser & OS limitations:**
+  - **Windows / macOS (Chrome, Edge):** Full support (most reliable continuous listening, no restart beeps).
+  - **Android (Chrome, Edge):** Full support. Note that Android Chrome may play a short system beep when speech recognition restarts after longer silence.
+  - **iOS / iPadOS (Bluefy / Safari):** Voice recognition is generally **not supported** in iOS WebViews like Bluefy (only spoken TTS feedback works). Use touch or a Bluetooth remote button on iOS instead.
+  - **Firefox / open-source Chromium on Linux:** Not supported (no built-in Web Speech Recognition service).
+- **Important things to watch out for:**
+  - **Internet required for voice commands:** Chrome/Edge process speech recognition online (spoken audio feedback works offline).
+  - **Background noise:** Robot motors and ball bounces are loud — keep the tablet mic away from the robot head or use a Bluetooth headset/earbud, and speak short, clear commands (*"Stop"*, *"Pause"*, *"Resume"*).
+  - **Foreground only:** Listening pauses automatically when the browser tab is hidden or the screen locks.
+  - **Manual start per session:** For browser privacy reasons, the microphone does not auto-start on page load — tap the microphone icon once when you're ready to train.
+  - **English only:** Voice commands and spoken feedback are currently English-only (`en-US`).
+
+---
+
 ## OS & Browser Requirements
 
 This app uses the **Web Bluetooth API**, which requires **HTTPS** (automatically provided by GitHub Pages) and a Web Bluetooth-capable browser:

@@ -320,6 +320,15 @@ export function isRunActive() {
         || !!(ui.testOverlay && ui.testOverlay.classList.contains('open'));
 }
 
+export function getRunState() {
+    return {
+        isRunning,
+        isPaused,
+        isTestMode,
+        isActive: isRunActive()
+    };
+}
+
 export function handleDone() {
     if(!isRunning) return;
     awaitingDone = false;

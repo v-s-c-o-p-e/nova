@@ -42,6 +42,7 @@ import {
 
 import { showToast, unlockAudio } from './utils.js';
 import { remoteIsOn, setRemoteOn, initRemote } from './remote.js';
+import { voiceIsOn, setVoiceOn, initVoice } from './voice.js';
 import { initScreens, renderAll, chooseLevel, chooseMode, commitRunInputs } from './screens.js';
 
 import { 
@@ -66,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     showGoalValue();
     initRemote();
+    initVoice();
     // Goal field: Enter / Done closes the keyboard, and so does a tap anywhere else
     const goalInput = document.getElementById('goal-input');
     goalInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') goalInput.blur(); });
@@ -139,6 +141,9 @@ window.toggleDebugLog = () => {
 
 // Remote button (game controller), experimental
 window.toggleRemote = () => setRemoteOn(!remoteIsOn());
+
+// English voice control + audio feedback
+window.toggleVoice = () => setVoiceOn(!voiceIsOn());
 
 // Countdown before a drill starts: - / + buttons on the Settings screen (0 - 5 s)
 window.stepCountdown = (delta) => {

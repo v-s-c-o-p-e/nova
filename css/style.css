@@ -1476,3 +1476,25 @@ input, textarea, [contenteditable="true"], .share-code, .log-box {
     margin-top: 5px;
     font-weight: 600;
 }
+
+/* --- Voice Control Header Button --- */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.voice-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+}
+.voice-btn.listening {
+    color: var(--danger, #e74c3c);
+    animation: voicePulse 1.4s ease-in-out infinite;
+}
+@keyframes voicePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.12); opacity: 0.75; }
+}

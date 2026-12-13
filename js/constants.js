@@ -183,7 +183,8 @@ export const KEYS = {
     history: 'omni3_history',
     lastPlayed: 'omni3_last_played',
     migrated: 'omni3_migrated',
-    deviceModel: 'omni3_device_model'
+    deviceModel: 'omni3_device_model',
+    voice: 'omni3_voice'
 };
 
 export const MAX_COLLECTIONS = 50;

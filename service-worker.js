@@ -28,6 +28,7 @@ const APP_SHELL = [
     './js/cloud.js',
     './js/utils.js',
     './js/remote.js',
+    './js/voice.js',
     './js/stats.js',
     './icons/icon-192.png',
     './icons/icon-512.png',
