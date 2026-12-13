@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Pongbot Drill Control",
-  "short_name": "Pongbot",
-  "description": "Web Bluetooth client for Pongbot Nova S Pro, Omni S Pro, and Halo S Pro table tennis robots.",
+  "name": "Open Drill Control",
+  "short_name": "Drill Control",
+  "description": "Unofficial Web Bluetooth client for Nova S Pro, Omni S Pro, and Halo S Pro table tennis robots.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

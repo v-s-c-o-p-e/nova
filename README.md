@@ -1,6 +1,6 @@
-# Pongbot Drill Control – Nova S Pro / Omni S Pro / Halo S Pro
+# Open Drill Control – Unofficial Web Client (Nova S Pro / Omni S Pro / Halo S Pro)
 
-A serverless Progressive Web App (PWA) to control **Pongbot** table tennis robots (**Nova S Pro**, **Omni S Pro**, and **Halo S Pro**) directly over Bluetooth LE (Web Bluetooth) — forked and extended from [olanga/nova](https://github.com/olanga/nova).
+A serverless, unofficial Progressive Web App (PWA) to control compatible table tennis robots (**Nova S Pro**, **Omni S Pro**, and **Halo S Pro**) directly over Bluetooth LE (Web Bluetooth) — forked and extended from [olanga/nova](https://github.com/olanga/nova).
 
 > **⚠️ OMNI S PRO & HALO S PRO ARE UNTESTED ON REAL HARDWARE – FEEDBACK WELCOME!**  
 > While **Nova S Pro** support is based on the proven `olanga/nova` BLE client, **Omni S Pro** and **Halo S Pro** support is experimental and **has not yet been tested on physical Omni or Halo hardware**.  
@@ -71,6 +71,14 @@ Then open `http://localhost:8080` in Chrome or Edge.
 
 ---
 
+## Disclaimer, Safety & Privacy
+
+- **Unofficial Community Project:** This is a private, non-commercial hobby project. It is **not affiliated with, endorsed by, or connected to Shanghai Future Mind Co., Ltd. or PONGBOT**. All product names and trademarks are the property of their respective owners and are used solely to identify hardware compatibility.
+- **Safety & No Warranty:** This software is provided **"AS IS"**, without warranty of any kind. Table tennis robots use high-speed motors (up to 7,500 RPM) and moving mechanical axes. **Use at your own risk.** Always check the robot's position, ball path, and drill parameters before starting a drill — especially with untested Omni S Pro and Halo S Pro profiles. The contributors accept no liability for hardware damage, property damage, or personal injury.
+- **Privacy:** All drills, collections, and statistics are stored locally in your browser (`localStorage`). The app contains no analytics, ads, or tracking. The optional *Share / Import by Code* feature only contacts the upstream community share server (`nova.varandal.de`) when you explicitly trigger it.
+
+---
+
 ## Credits
 
-Forked from the open-source [olanga/nova](https://github.com/olanga/nova) project.
+Forked from the open-source [olanga/nova](https://github.com/olanga/nova) project. All credit for the original Nova S Pro Web Bluetooth client, UI, and icons belongs to `@olanga`.
